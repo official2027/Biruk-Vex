@@ -55,6 +55,14 @@
       z-index: 1;
     }
 
+    .admin-only {
+      display: none;
+    }
+
+    body.is-admin .admin-only {
+      display: block;
+    }
+
     .card {
       background: var(--surface);
       backdrop-filter: blur(18px);
@@ -119,6 +127,7 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 6px;
+      user-select: none;
     }
 
     .hero-meta h1 {
@@ -302,6 +311,7 @@
     }
 
     input[type="text"],
+    input[type="password"],
     textarea {
       width: 100%;
       background: var(--surface-elevated);
@@ -361,6 +371,12 @@
     .btn:hover {
       transform: translateY(-1px);
       opacity: 0.96;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .btn-ghost {
@@ -496,13 +512,35 @@
       display: grid;
       place-items: center;
     }
+
+    .admin-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(0, 229, 195, 0.1);
+      border: 1px solid rgba(0, 229, 195, 0.3);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
 
   <main class="container">
-    <!-- ፕሮፋይል እና የሶሻል ሊንኮች -->
+    <!-- ለባለቤቱ ብቻ የሚታይ የAdmin መግለጫ -->
+    <div class="admin-only">
+      <div class="admin-banner">
+        <span>🔐 የባለቤት መቆጣጠሪያ ክፍት ነው (ሌሎች ሰዎች ይህን አያዩም)</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="exitAdminBtn">ከAdmin ውጣ (የጎብኝ እይታ)</button>
+      </div>
+    </div>
+
+    <!-- ፕሮፋይል እና የሶሻል ሊንኮች (ለሁሉም ይታያል) -->
     <section class="card">
       <div class="hero-top">
         <div class="avatar-ring">
@@ -511,7 +549,7 @@
           </div>
         </div>
         <div class="hero-meta">
-          <div class="name-row">
+          <div class="name-row" id="secretAdminTrigger" title="Biruk Vex">
             <h1 id="displayName">Biruk Vex</h1>
             <svg class="verified-badge" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -568,8 +606,27 @@
       </div>
     </section>
 
-    <!-- የፕሮፋይል እና የሊንክ ቅንብር -->
-    <section class="card">
+    <!-- ለእርስዎ ብቻ የሚታይ 1፡ የGitHub መቆጣጠሪያ ቁልፍ -->
+    <section class="card admin-only">
+      <div class="section-head">
+        <h2>🔑 የባለቤት GitHub ማስተሳሰሪያ</h2>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="githubTokenInput">GitHub Personal Access Token (ለ Biruk-Vex ብቻ)</label>
+          <input type="password" id="githubTokenInput" placeholder="github_pat_... ወይም ghp_..." />
+          <p class="preview-note">ይህ ቁልፍ በእርስዎ ስልክ ብቻ ይቀመጣል፤ ሲለጥፉ ለሁሉም ሰው እንዲታይ ወደ GitHub ይልካል።</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="saveTokenBtn">ቁልፉን አስቀምጥ</button>
+          <button type="button" class="btn btn-danger btn-sm" id="clearTokenBtn">ቁልፉን አጥፋ</button>
+        </div>
+        <div class="status" id="tokenStatus"></div>
+      </div>
+    </section>
+
+    <!-- ለእርስዎ ብቻ የሚታይ 2፡ የፕሮፋይል እና የሊንክ ቅንብር -->
+    <section class="card admin-only">
       <div class="section-head">
         <h2>የፕሮፋይል እና የሊንክ ቅንብር</h2>
         <button type="button" class="btn btn-ghost btn-sm" id="toggleEditBtn">አርትዕ አድርግ / ደብቅ</button>
@@ -617,8 +674,8 @@
       </div>
     </section>
 
-    <!-- አዲስ ፎቶ / ነገር መለጠፊያ -->
-    <section class="card">
+    <!-- ለእርስዎ ብቻ የሚታይ 3፡ አዲስ ፎቶ / ነገር መለጠፊያ -->
+    <section class="card admin-only">
       <div class="section-head">
         <h2>አዲስ ነገር ወይም ፎቶ ልጠፍ</h2>
       </div>
@@ -632,13 +689,13 @@
           <input type="file" id="postImage" accept="image/*" />
         </div>
         <div class="actions">
-          <button type="submit" class="btn">ልጠፍ</button>
+          <button type="submit" class="btn" id="publishPostBtn">ልጠፍ</button>
         </div>
         <div class="status" id="postStatus"></div>
       </form>
     </section>
 
-    <!-- የተለጠፉ ነገሮች -->
+    <!-- የተለጠፉ ነገሮች (ለሁሉም ሰው ይታያል፤ ሰርዝ አዝራር ግን ለእርስዎ ብቻ) -->
     <section class="card">
       <div class="section-head">
         <h2>የተለጠፉ ፎቶዎች እና መረጃዎች</h2>
@@ -654,7 +711,13 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "biruk_vex_creator_page_v1";
+    const GITHUB_OWNER = "official2027";
+    const GITHUB_REPO = "Biruk-Vex";
+    const DATA_FILE_PATH = "posts.json";
+
+    const STORAGE_KEY = "biruk_vex_creator_page_v2";
+    const TOKEN_KEY = "biruk_vex_gh_token_v1";
+    const ADMIN_SESSION_KEY = "biruk_vex_admin_unlocked_v1";
 
     const DEFAULT_AVATAR = "data:image/jpeg;base64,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";
 
@@ -674,7 +737,7 @@
       return JSON.parse(JSON.stringify(defaultState));
     }
 
-    function loadState() {
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return cloneDefault();
@@ -688,11 +751,103 @@
       }
     }
 
-    function saveState() {
+    function saveLocalState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         return true;
       } catch {
+        return false;
+      }
+    }
+
+    // የAdmin ሁኔታን መፈተሽ (?admin=1 ወይም ቀደም ብሎ ከተከፈተ)
+    function checkAdminMode() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("admin") === "1") {
+        localStorage.setItem(ADMIN_SESSION_KEY, "true");
+        document.body.classList.add("is-admin");
+        return;
+      }
+      if (localStorage.getItem(ADMIN_SESSION_KEY) === "true") {
+        document.body.classList.add("is-admin");
+      }
+    }
+
+    // Unicode ጽሁፍ (አማርኛን ጨምሮ) ወደ Base64 ለመቀየር
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    // ከGitHub ሪፖዚቶሪ ላይ posts.json ማንበብ (ለሁሉም ጎብኝዎች)
+    async function loadRemoteState() {
+      try {
+        const url = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/${DATA_FILE_PATH}?t=${Date.now()}`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const parsed = await res.json();
+        if (parsed && typeof parsed === "object") {
+          state = {
+            profile: { ...defaultState.profile, ...(parsed.profile || {}) },
+            posts: Array.isArray(parsed.posts) ? parsed.posts : []
+          };
+          saveLocalState();
+          renderProfile();
+          renderPosts();
+        }
+      } catch {
+        // ገና posts.json ካልተፈጠረ local state ይቀጥላል
+      }
+    }
+
+    // ወደ GitHub ሪፖዚቶሪ posts.json መላክ (ለAdmin ብቻ)
+    async function syncToGitHub(statusEl) {
+      const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+      if (!token) {
+        setStatus(statusEl, "በስልክዎ ላይ ተቀምጧል፤ ለሌሎች ሰዎች እንዲታይ ግን ከላይ 'GitHub Token' ያስገቡ።", true);
+        return false;
+      }
+
+      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${DATA_FILE_PATH}`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      try {
+        let sha = undefined;
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+
+        const body = {
+          message: "Update Biruk Vex posts and profile",
+          content: utf8ToBase64(JSON.stringify(state)),
+          branch: "main"
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          setStatus(statusEl, "ወደ GitHub መላክ አልተቻለም (Token ትክክል መሆኑን እና Contents ፈቃድ እንዳለው ያረጋግጡ)።", true);
+          return false;
+        }
+
+        return true;
+      } catch {
+        setStatus(statusEl, "የኢንተርኔት ግንኙነት ችግር አጋጥሟል፤ እንደገና ይሞክሩ።", true);
         return false;
       }
     }
@@ -727,7 +882,7 @@
       }
     }
 
-    function compressImageFile(file, maxSize = 900, quality = 0.82) {
+    function compressImageFile(file, maxSize = 820, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -771,8 +926,15 @@
       el.classList.toggle("error", Boolean(isError));
     }
 
-    let state = loadState();
+    let state = loadLocalState();
     let pendingAvatar = state.profile.avatar;
+
+    const secretAdminTrigger = document.getElementById("secretAdminTrigger");
+    const exitAdminBtn = document.getElementById("exitAdminBtn");
+    const githubTokenInput = document.getElementById("githubTokenInput");
+    const saveTokenBtn = document.getElementById("saveTokenBtn");
+    const clearTokenBtn = document.getElementById("clearTokenBtn");
+    const tokenStatus = document.getElementById("tokenStatus");
 
     const avatarBox = document.getElementById("avatarBox");
     const displayName = document.getElementById("displayName");
@@ -800,6 +962,7 @@
     const postForm = document.getElementById("postForm");
     const postText = document.getElementById("postText");
     const postImage = document.getElementById("postImage");
+    const publishPostBtn = document.getElementById("publishPostBtn");
     const postStatus = document.getElementById("postStatus");
     const postsFeed = document.getElementById("postsFeed");
     const postCountBadge = document.getElementById("postCountBadge");
@@ -807,6 +970,47 @@
     const lightbox = document.getElementById("lightbox");
     const lightboxImg = document.getElementById("lightboxImg");
     const lightboxClose = document.getElementById("lightboxClose");
+
+    // Biruk Vex የሚለውን ስም 5 ጊዜ በተከታታይ ሲነኩ የAdmin ክፍሉ ይከፈታል
+    let tapCount = 0;
+    let tapTimer = null;
+    secretAdminTrigger.addEventListener("click", () => {
+      tapCount += 1;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => {
+        tapCount = 0;
+      }, 1800);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        localStorage.setItem(ADMIN_SESSION_KEY, "true");
+        document.body.classList.add("is-admin");
+      }
+    });
+
+    exitAdminBtn.addEventListener("click", () => {
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      document.body.classList.remove("is-admin");
+      if (window.location.search.includes("admin=")) {
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+    });
+
+    githubTokenInput.value = localStorage.getItem(TOKEN_KEY) || "";
+    saveTokenBtn.addEventListener("click", () => {
+      const val = githubTokenInput.value.trim();
+      if (!val) {
+        setStatus(tokenStatus, "እባክዎ መጀመሪያ Token ያስገቡ።", true);
+        return;
+      }
+      localStorage.setItem(TOKEN_KEY, val);
+      setStatus(tokenStatus, "ቁልፉ ተቀምጧል! አሁን የሚለጥፉት ሁሉ ለሁሉም ሰው ይታያል።");
+    });
+
+    clearTokenBtn.addEventListener("click", () => {
+      localStorage.removeItem(TOKEN_KEY);
+      githubTokenInput.value = "";
+      setStatus(tokenStatus, "ቁልፉ ጠፍቷል።");
+    });
 
     function paintAvatar(src) {
       if (src) {
@@ -857,7 +1061,7 @@
               ${post.text ? `<p class="post-text">${escapeHtml(post.text)}</p>` : ""}
               <div class="post-footer">
                 <span>${escapeHtml(post.date || "")}</span>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deletePost('${post.id}')">ሰርዝ</button>
+                <button type="button" class="btn btn-danger btn-sm admin-only" onclick="deletePost('${post.id}')">ሰርዝ</button>
               </div>
             </div>
           </article>
@@ -884,20 +1088,31 @@
       if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
     });
 
-    window.deletePost = function (id) {
+    window.deletePost = async function (id) {
+      const prev = [...state.posts];
       state.posts = state.posts.filter((p) => p.id !== id);
-      saveState();
+      saveLocalState();
       renderPosts();
+      const synced = await syncToGitHub(postStatus);
+      if (synced) {
+        setStatus(postStatus, "ልጥፉ ተሰርዟል።");
+        setTimeout(() => setStatus(postStatus, ""), 2500);
+      } else {
+        state.posts = prev;
+        saveLocalState();
+        renderPosts();
+      }
     };
 
+    // ሁልጊዜ ንጹህ የጎብኝ ሊንክ ብቻ እንዲቀዳ
     copyPageLinkBtn.addEventListener("click", async () => {
-      const url = window.location.href;
+      const cleanPublicUrl = `${window.location.origin}${window.location.pathname}`;
       const prev = copyPageLinkBtn.textContent;
       try {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(cleanPublicUrl);
         copyPageLinkBtn.textContent = "✓ ተቀድቷል";
       } catch {
-        copyPageLinkBtn.textContent = url.slice(0, 28);
+        copyPageLinkBtn.textContent = cleanPublicUrl.slice(0, 28);
       }
       setTimeout(() => (copyPageLinkBtn.textContent = prev), 1800);
     });
@@ -912,7 +1127,7 @@
       if (!file) return;
       try {
         setStatus(profileStatus, "ፎቶ እየተዘጋጀ ነው...");
-        pendingAvatar = await compressImageFile(file, 480, 0.85);
+        pendingAvatar = await compressImageFile(file, 420, 0.82);
         paintAvatar(pendingAvatar);
         avatarFileNote.textContent = `የተመረጠ ፎቶ፡ ${file.name} (ለማስቀመጥ "ቅንብር አስቀምጥ" ይንኩ)`;
         setStatus(profileStatus, "ፎቶ ተመርጧል። ለማስቀመጥ 'ቅንብር አስቀምጥ' ይጫኑ።");
@@ -921,7 +1136,7 @@
       }
     });
 
-    saveProfileBtn.addEventListener("click", () => {
+    saveProfileBtn.addEventListener("click", async () => {
       const nextTiktok = normalizeSocialUrl(inputTiktok.value, "tiktok");
       const nextInstagram = normalizeSocialUrl(inputInstagram.value, "instagram");
 
@@ -934,27 +1149,28 @@
         avatar: pendingAvatar || ""
       };
 
-      const saved = saveState();
+      saveLocalState();
       renderProfile();
-
-      if (!saved) {
-        setStatus(profileStatus, "የማከማቻ ቦታ ሞልቷል፤ የቆዩ ልጥፎችን ይሰርዙ ወይም ትንሽ ፎቶ ይምረጡ።", true);
-        return;
+      setStatus(profileStatus, "በመላክ ላይ...");
+      const synced = await syncToGitHub(profileStatus);
+      if (synced) {
+        setStatus(profileStatus, "ቅንብሩ ተቀምጧል፤ ለሁሉም ሰው ይታያል።");
+        setTimeout(() => setStatus(profileStatus, ""), 3000);
       }
-
-      setStatus(profileStatus, "ቅንብሩ በተሳካ ሁኔታ ተቀምጧል።");
-      setTimeout(() => setStatus(profileStatus, ""), 2800);
     });
 
-    resetProfileBtn.addEventListener("click", () => {
+    resetProfileBtn.addEventListener("click", async () => {
       state.profile = cloneDefault().profile;
       pendingAvatar = DEFAULT_AVATAR;
       inputAvatar.value = "";
       avatarFileNote.textContent = "ወደ Biruk Vex ዋና ሎጎ እና መረጃ ተመልሷል።";
-      saveState();
+      saveLocalState();
       renderProfile();
-      setStatus(profileStatus, "ወደ መጀመሪያ ቅንብር ተመልሷል።");
-      setTimeout(() => setStatus(profileStatus, ""), 2500);
+      const synced = await syncToGitHub(profileStatus);
+      if (synced) {
+        setStatus(profileStatus, "ወደ መጀመሪያ ቅንብር ተመልሷል።");
+        setTimeout(() => setStatus(profileStatus, ""), 2500);
+      }
     });
 
     postForm.addEventListener("submit", async (e) => {
@@ -967,11 +1183,15 @@
         return;
       }
 
+      publishPostBtn.disabled = true;
+      setStatus(postStatus, "በመለጠፍ ላይ...");
+
       let image = "";
       if (file) {
         try {
-          image = await compressImageFile(file, 960, 0.8);
+          image = await compressImageFile(file, 820, 0.78);
         } catch {
+          publishPostBtn.disabled = false;
           setStatus(postStatus, "ፎቶውን ማዘጋጀት አልተቻለም።", true);
           return;
         }
@@ -985,20 +1205,23 @@
       };
 
       state.posts.unshift(newPost);
-      if (!saveState()) {
-        state.posts.shift();
-        setStatus(postStatus, "የአሳሽ ማከማቻ ሞልቷል፤ የቆየ ልጥፍ ይሰርዙ።", true);
-        return;
-      }
-
+      saveLocalState();
       renderPosts();
-      postForm.reset();
-      setStatus(postStatus, "ተለጥፏል።");
-      setTimeout(() => setStatus(postStatus, ""), 2000);
+
+      const synced = await syncToGitHub(postStatus);
+      publishPostBtn.disabled = false;
+
+      if (synced) {
+        postForm.reset();
+        setStatus(postStatus, "በስኬት ተለጥፏል! ከጥቂት ሰከንዶች በኋላ ለሁሉም ሰው ይታያል።");
+        setTimeout(() => setStatus(postStatus, ""), 3500);
+      }
     });
 
+    checkAdminMode();
     renderProfile();
     renderPosts();
+    loadRemoteState();
   </script>
 </body>
 </html>
