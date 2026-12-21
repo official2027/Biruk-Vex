@@ -1,1 +1,1157 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biruk Vex — ቲክቶክ & ኢንስታግራም</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: rgba(18, 22, 34, 0.84);
+      --surface-solid: #121622;
+      --surface-elevated: #191f30;
+      --text: #f5f7fb;
+      --muted: #9aa4b8;
+      --accent: #ff2e63;
+      --accent-2: #00e5c3;
+      --error: #fda4af;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.17);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 28px 16px 76px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(600px circle at 12% 8%, rgba(255, 46, 99, 0.16), transparent 60%),
+        radial-gradient(560px circle at 88% 14%, rgba(0, 229, 195, 0.13), transparent 60%),
+        radial-gradient(700px circle at 50% 95%, rgba(99, 102, 241, 0.11), transparent 65%);
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .admin-only {
+      display: none;
+    }
+
+    body.is-admin .admin-only {
+      display: block;
+    }
+
+    .admin-banner {
+      background: rgba(0, 229, 195, 0.12);
+      border: 1px solid rgba(0, 229, 195, 0.34);
+      color: var(--accent-2);
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    body.is-admin .admin-banner {
+      display: flex;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-top {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .avatar-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent), #ff7b54, var(--accent-2));
+      flex-shrink: 0;
+      box-shadow: 0 10px 28px rgba(255, 46, 99, 0.25);
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--surface-solid);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+      text-align: center;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-meta {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .hero-meta h1 {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .verified-badge {
+      width: 20px;
+      height: 20px;
+      color: var(--accent-2);
+      flex-shrink: 0;
+    }
+
+    .bio {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #e4e9f2;
+    }
+
+    .pill-btn {
+      cursor: pointer;
+      color: var(--accent-2);
+      font-weight: 600;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent-2);
+      transform: translateY(-1px);
+    }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 520px) {
+      .social-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .social-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 16px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .social-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .social-card.tiktok {
+      border-color: rgba(0, 229, 195, 0.25);
+    }
+
+    .social-card.tiktok:hover {
+      border-color: var(--accent-2);
+    }
+
+    .social-card.instagram {
+      border-color: rgba(255, 46, 99, 0.25);
+    }
+
+    .social-card.instagram:hover {
+      border-color: var(--accent);
+    }
+
+    .social-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .social-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .social-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .social-handle {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .social-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .social-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .social-arrow {
+      color: var(--muted);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-2);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface-elevated);
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .preview-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--accent), #e11d48);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 18px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.96;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-ghost {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .btn-danger {
+      background: rgba(185, 28, 28, 0.22);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--accent-2);
+      min-height: 18px;
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .feed {
+      display: grid;
+      gap: 18px;
+    }
+
+    .post-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: border-color 0.18s ease;
+    }
+
+    .post-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .post-media {
+      width: 100%;
+      max-height: 440px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+      background: #0b0e16;
+    }
+
+    .post-body {
+      padding: 16px 18px;
+    }
+
+    .post-text {
+      font-size: 15px;
+      white-space: pre-line;
+      color: var(--text);
+    }
+
+    .post-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 14px;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.88);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 86vh;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <main class="container">
+    <!-- ለባለቤት ብቻ የሚታይ ባነር -->
+    <div class="admin-banner" id="adminBanner">
+      <span>🔐 የባለቤት መቆጣጠሪያ ገጽ (ሌሎች ሰዎች የለጠፉትን ብቻ ያያሉ)</span>
+      <a href="./" style="color: var(--text); font-size: 12px; text-decoration: underline;">የጎብኝ ገጽ እይ</a>
+    </div>
+
+    <!-- ፕሮፋይል እና የሶሻል ሊንኮች (ለሁሉም የሚታይ) -->
+    <section class="card">
+      <div class="hero-top">
+        <div class="avatar-ring">
+          <div class="avatar-inner" id="avatarBox">BV</div>
+        </div>
+        <div class="hero-meta">
+          <div class="name-row">
+            <h1 id="displayName">Biruk Vex</h1>
+            <svg class="verified-badge" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="bio" id="displayBio">Creator &amp; Spark | ቲክቶክ &amp; ኢንስታግራም</p>
+          <div class="meta-row">
+            <span class="pill">📍 <span id="displayAddress">ኢትዮጵያ አዲስ አበባ ቀጨኔ</span></span>
+            <button type="button" class="pill pill-btn" id="copyPageLinkBtn">🔗 የገጽ ሊንክ ቅዳ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="social-grid">
+        <a id="tiktokLink" class="social-card tiktok" href="https://www.tiktok.com/@.daily_spark" target="_blank" rel="noopener noreferrer">
+          <span class="social-left">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M16.6 5.82A4.37 4.37 0 0 1 13.6 2h-3.1v13.56a2.62 2.62 0 1 1-1.8-2.49V9.9a5.72 5.72 0 1 0 4.9 5.66V8.65a7.44 7.44 0 0 0 4.35 1.4V7.02a4.35 4.35 0 0 1-1.35-1.2Z" fill="#00E5C3"/>
+                <path d="M17.8 6.92A4.37 4.37 0 0 1 14.8 3.1h-1.2v12.46a2.62 2.62 0 1 1-2.62-2.62c.29 0 .57.05.82.13V9.9a5.72 5.72 0 0 0-3.12 5.1 5.72 5.72 0 0 0 5.72 5.72 5.72 5.72 0 0 0 5.72-5.72V9.75a7.44 7.44 0 0 0 2.58.55V7.3a4.35 4.35 0 0 1-2-.38Z" fill="#FF2E63"/>
+              </svg>
+            </span>
+            <span class="social-text">
+              <span class="social-title">ቲክቶክ (TikTok)</span>
+              <span class="social-handle" id="tiktokHandle">@.daily_spark</span>
+            </span>
+          </span>
+          <span class="social-arrow">↗</span>
+        </a>
+
+        <a id="instagramLink" class="social-card instagram" href="https://www.instagram.com/b_i_r_u_k_19?fqnt=MWtwaXpwYWppanlvbg==" target="_blank" rel="noopener noreferrer">
+          <span class="social-left">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <defs>
+                  <linearGradient id="igGrad" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#F58529"/>
+                    <stop offset="45%" stop-color="#DD2A7B"/>
+                    <stop offset="100%" stop-color="#8134AF"/>
+                  </linearGradient>
+                </defs>
+                <rect x="3" y="3" width="18" height="18" rx="5" stroke="url(#igGrad)" stroke-width="2.2"/>
+                <circle cx="12" cy="12" r="4.1" stroke="url(#igGrad)" stroke-width="2.2"/>
+                <circle cx="17.3" cy="6.7" r="1.35" fill="#DD2A7B"/>
+              </svg>
+            </span>
+            <span class="social-text">
+              <span class="social-title">ኢንስታግራም (Instagram)</span>
+              <span class="social-handle" id="instagramHandle">@b_i_r_u_k_19</span>
+            </span>
+          </span>
+          <span class="social-arrow">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- የፕሮፋይል እና የሊንክ ቅንብር (ለባለቤት ብቻ) -->
+    <section class="card admin-only">
+      <div class="section-head">
+        <h2>የፕሮፋይል እና የሊንክ ቅንብር</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="toggleEditBtn">አርትዕ አድርግ / ደብቅ</button>
+      </div>
+
+      <div id="editPanel" class="form-grid" style="display: none;">
+        <div>
+          <label for="inputGithubToken">የGitHub Token (ለሁሉም ሰው ስልክ ላይ እንዲታይ)</label>
+          <input type="password" id="inputGithubToken" placeholder="ghp_... ወይም github_pat_..." />
+          <p class="preview-note">በዚህ ስልክ ብቻ ይቀመጣል፤ ለBiruk-Vex ሪፖዚቶሪ Contents (Read &amp; Write) ፈቃድ ያለው Token ይጠቀሙ።</p>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="inputName">ስም</label>
+            <input type="text" id="inputName" value="Biruk Vex" />
+          </div>
+          <div>
+            <label for="inputAddress">አድራሻ</label>
+            <input type="text" id="inputAddress" value="ኢትዮጵያ አዲስ አበባ ቀጨኔ" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputBio">አጭር መግለጫ</label>
+          <textarea id="inputBio">Creator &amp; Spark | ቲክቶክ &amp; ኢንስታግራም</textarea>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="inputTiktok">የቲክቶክ ሊንክ ወይም @username</label>
+            <input type="text" id="inputTiktok" value="https://www.tiktok.com/@.daily_spark" />
+          </div>
+          <div>
+            <label for="inputInstagram">የኢንስታግራም ሊንክ ወይም @username</label>
+            <input type="text" id="inputInstagram" value="https://www.instagram.com/b_i_r_u_k_19?fqnt=MWtwaXpwYWppanlvbg==" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputAvatar">የፕሮፋይል ፎቶ ቀይር</label>
+          <input type="file" id="inputAvatar" accept="image/*" />
+          <p class="preview-note" id="avatarFileNote">አዲስ ፎቶ ሲመርጡ ወዲያውኑ ይታያል፤ ለማስቀመጥ "ቅንብር አስቀምጥ" ይንኩ።</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="saveProfileBtn">ቅንብር አስቀምጥ</button>
+          <button type="button" class="btn btn-ghost" id="resetProfileBtn">ወደ Biruk Vex መጀመሪያ መልስ</button>
+        </div>
+        <div class="status" id="profileStatus"></div>
+      </div>
+    </section>
+
+    <!-- አዲስ ፎቶ / ነገር መለጠፊያ (ለባለቤት ብቻ) -->
+    <section class="card admin-only">
+      <div class="section-head">
+        <h2>አዲስ ነገር ወይም ፎቶ ልጠፍ</h2>
+      </div>
+      <form id="postForm" class="form-grid">
+        <div>
+          <label for="postText">ጽሁፍ / መልዕክት</label>
+          <textarea id="postText" placeholder="አዲስ ነገር ወይም ሃሳብ እዚህ ይጻፉ..."></textarea>
+        </div>
+        <div>
+          <label for="postImage">ፎቶ አያይዝ (አማራጭ)</label>
+          <input type="file" id="postImage" accept="image/*" />
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn" id="publishBtn">ልጠፍ</button>
+        </div>
+        <div class="status" id="postStatus"></div>
+      </form>
+    </section>
+
+    <!-- የተለጠፉ ነገሮች (ለሁሉም ሰው የሚታይ) -->
+    <section class="card">
+      <div class="section-head">
+        <h2>የተለጠፉ ፎቶዎች እና መረጃዎች</h2>
+        <span class="pill" id="postCountBadge">0 ልጥፎች</span>
+      </div>
+      <div id="postsFeed" class="feed"></div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="የፎቶ ማጉያ">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="ዝጋ">✕</button>
+    <img id="lightboxImg" src="" alt="የተጎላ ፎቶ" />
+  </div>
+
+  <script>
+    const ADMIN_KEY = "biruk2026";
+    const GH_OWNER = "official2027";
+    const GH_REPO = "Biruk-Vex";
+    const GH_FILE = "data.json";
+    const STORAGE_KEY = "biruk_vex_creator_page_v3";
+    const TOKEN_KEY = "biruk_vex_gh_token_v1";
+
+    const params = new URLSearchParams(window.location.search);
+    const IS_ADMIN = params.get("admin") === ADMIN_KEY;
+    if (IS_ADMIN) {
+      document.body.classList.add("is-admin");
+    }
+
+    const defaultState = {
+      profile: {
+        name: "Biruk Vex",
+        address: "ኢትዮጵያ አዲስ አበባ ቀጨኔ",
+        bio: "Creator & Spark | ቲክቶክ & ኢንስታግራም",
+        tiktok: "https://www.tiktok.com/@.daily_spark",
+        instagram: "https://www.instagram.com/b_i_r_u_k_19?fqnt=MWtwaXpwYWppanlvbg==",
+        avatar: ""
+      },
+      posts: []
+    };
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefault();
+        const parsed = JSON.parse(raw);
+        return {
+          profile: { ...defaultState.profile, ...(parsed.profile || {}) },
+          posts: Array.isArray(parsed.posts) ? parsed.posts : []
+        };
+      } catch {
+        return cloneDefault();
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function loadRemoteState() {
+      try {
+        const res = await fetch(`./${GH_FILE}?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return false;
+        const parsed = await res.json();
+        state = {
+          profile: { ...defaultState.profile, ...(parsed.profile || {}) },
+          posts: Array.isArray(parsed.posts) ? parsed.posts : []
+        };
+        saveLocalState();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function encodeUtf8Base64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    async function syncStateToGitHub(statusEl, commitMsg) {
+      const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+      if (!token) {
+        setStatus(
+          statusEl,
+          "በዚህ ስልክ ላይ ብቻ ተቀምጧል። በሁሉም ሰው ስልክ እንዲታይ 'የፕሮፋይል እና የሊንክ ቅንብር' ውስጥ GitHub Token ያስገቡ።",
+          true
+        );
+        return false;
+      }
+
+      const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      let sha = undefined;
+      try {
+        const getRes = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: "no-store" });
+        if (getRes.ok) {
+          const info = await getRes.json();
+          sha = info.sha;
+        }
+      } catch {}
+
+      const body = {
+        message: commitMsg,
+        content: encodeUtf8Base64(JSON.stringify(state, null, 2)),
+        ...(sha ? { sha } : {})
+      };
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(body)
+      });
+
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        setStatus(statusEl, `GitHub ላይ መላክ አልተቻለም (${putRes.status}): ${err.message || "Token ያረጋግጡ"}`, true);
+        return false;
+      }
+      return true;
+    }
+
+    function normalizeSocialUrl(rawValue, platform) {
+      const val = (rawValue || "").trim();
+      if (!val) {
+        return platform === "instagram"
+          ? "https://www.instagram.com/b_i_r_u_k_19?fqnt=MWtwaXpwYWppanlvbg=="
+          : "https://www.tiktok.com/@.daily_spark";
+      }
+      if (/^https?:\/\//i.test(val)) return val;
+      const handle = val.replace(/^@+/, "");
+      if (platform === "instagram") {
+        if (/^(www\.)?instagram\.com\//i.test(handle)) return "https://" + handle;
+        return `https://www.instagram.com/${encodeURIComponent(handle)}/`;
+      }
+      if (/^(www\.)?tiktok\.com\//i.test(handle)) return "https://" + handle;
+      return `https://www.tiktok.com/@${encodeURIComponent(handle)}`;
+    }
+
+    function extractHandle(url, fallback) {
+      try {
+        const parsed = new URL(url);
+        const seg = parsed.pathname.split("/").filter(Boolean)[0];
+        if (!seg) return fallback;
+        return seg.startsWith("@") ? seg : "@" + seg;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function compressImageFile(file, maxSize = 820, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setStatus(el, msg, isError = false) {
+      el.textContent = msg;
+      el.classList.toggle("error", Boolean(isError));
+    }
+
+    let state = loadLocalState();
+    let pendingAvatar = state.profile.avatar;
+
+    const avatarBox = document.getElementById("avatarBox");
+    const displayName = document.getElementById("displayName");
+    const displayBio = document.getElementById("displayBio");
+    const displayAddress = document.getElementById("displayAddress");
+    const copyPageLinkBtn = document.getElementById("copyPageLinkBtn");
+    const tiktokLink = document.getElementById("tiktokLink");
+    const instagramLink = document.getElementById("instagramLink");
+    const tiktokHandle = document.getElementById("tiktokHandle");
+    const instagramHandle = document.getElementById("instagramHandle");
+
+    const toggleEditBtn = document.getElementById("toggleEditBtn");
+    const editPanel = document.getElementById("editPanel");
+    const inputGithubToken = document.getElementById("inputGithubToken");
+    const inputName = document.getElementById("inputName");
+    const inputAddress = document.getElementById("inputAddress");
+    const inputBio = document.getElementById("inputBio");
+    const inputTiktok = document.getElementById("inputTiktok");
+    const inputInstagram = document.getElementById("inputInstagram");
+    const inputAvatar = document.getElementById("inputAvatar");
+    const avatarFileNote = document.getElementById("avatarFileNote");
+    const saveProfileBtn = document.getElementById("saveProfileBtn");
+    const resetProfileBtn = document.getElementById("resetProfileBtn");
+    const profileStatus = document.getElementById("profileStatus");
+
+    const postForm = document.getElementById("postForm");
+    const postText = document.getElementById("postText");
+    const postImage = document.getElementById("postImage");
+    const publishBtn = document.getElementById("publishBtn");
+    const postStatus = document.getElementById("postStatus");
+    const postsFeed = document.getElementById("postsFeed");
+    const postCountBadge = document.getElementById("postCountBadge");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    if (inputGithubToken) {
+      inputGithubToken.value = localStorage.getItem(TOKEN_KEY) || "";
+    }
+
+    function paintAvatar(src) {
+      if (src) {
+        avatarBox.innerHTML = `<img src="${src}" alt="Biruk Vex" />`;
+      } else {
+        avatarBox.textContent = "BV";
+      }
+    }
+
+    function renderProfile() {
+      const { name, address, bio, tiktok, instagram, avatar } = state.profile;
+      const safeTiktok = normalizeSocialUrl(tiktok, "tiktok");
+      const safeInstagram = normalizeSocialUrl(instagram, "instagram");
+
+      displayName.textContent = name;
+      displayAddress.textContent = address;
+      displayBio.textContent = bio;
+      tiktokLink.href = safeTiktok;
+      instagramLink.href = safeInstagram;
+      tiktokHandle.textContent = extractHandle(safeTiktok, "@.daily_spark");
+      instagramHandle.textContent = extractHandle(safeInstagram, "@b_i_r_u_k_19");
+      paintAvatar(avatar);
+
+      if (IS_ADMIN) {
+        inputName.value = name;
+        inputAddress.value = address;
+        inputBio.value = bio;
+        inputTiktok.value = safeTiktok;
+        inputInstagram.value = safeInstagram;
+        pendingAvatar = avatar;
+      }
+    }
+
+    function renderPosts() {
+      postCountBadge.textContent = `${state.posts.length} ልጥፎች`;
+
+      if (!state.posts.length) {
+        postsFeed.innerHTML = `<div class="empty-state">እስካሁን የተለጠፈ ፎቶ ወይም መረጃ የለም።</div>`;
+        return;
+      }
+
+      postsFeed.innerHTML = state.posts
+        .map(
+          (post) => `
+          <article class="post-card">
+            ${post.image ? `<img class="post-media" src="${escapeHtml(post.image)}" alt="የተለጠፈ ፎቶ" onclick="openLightbox(this.src)" />` : ""}
+            <div class="post-body">
+              ${post.text ? `<p class="post-text">${escapeHtml(post.text)}</p>` : ""}
+              <div class="post-footer">
+                <span>${escapeHtml(post.date || "")}</span>
+                ${IS_ADMIN ? `<button type="button" class="btn btn-danger btn-sm" onclick="deletePost('${escapeHtml(post.id)}')">ሰርዝ</button>` : ""}
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    window.openLightbox = function (src) {
+      lightboxImg.src = src;
+      lightbox.classList.add("open");
+    };
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      lightboxImg.src = "";
+    }
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+    });
+
+    copyPageLinkBtn.addEventListener("click", async () => {
+      const publicUrl = `${window.location.origin}${window.location.pathname}`;
+      const prev = copyPageLinkBtn.textContent;
+      try {
+        await navigator.clipboard.writeText(publicUrl);
+        copyPageLinkBtn.textContent = "✓ ተቀድቷል";
+      } catch {
+        copyPageLinkBtn.textContent = publicUrl.slice(0, 28);
+      }
+      setTimeout(() => (copyPageLinkBtn.textContent = prev), 1800);
+    });
+
+    if (IS_ADMIN) {
+      window.deletePost = async function (id) {
+        state.posts = state.posts.filter((p) => p.id !== id);
+        saveLocalState();
+        renderPosts();
+        setStatus(postStatus, "በመሰረዝ ላይ...");
+        const synced = await syncStateToGitHub(postStatus, "Delete post");
+        if (synced) {
+          setStatus(postStatus, "ተሰርዟል።");
+          setTimeout(() => setStatus(postStatus, ""), 2000);
+        }
+      };
+
+      toggleEditBtn.addEventListener("click", () => {
+        const isHidden = editPanel.style.display === "none";
+        editPanel.style.display = isHidden ? "grid" : "none";
+      });
+
+      inputAvatar.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          setStatus(profileStatus, "ፎቶ እየተዘጋጀ ነው...");
+          pendingAvatar = await compressImageFile(file, 420, 0.82);
+          paintAvatar(pendingAvatar);
+          avatarFileNote.textContent = `የተመረጠ ፎቶ፡ ${file.name} (ለማስቀመጥ "ቅንብር አስቀምጥ" ይንኩ)`;
+          setStatus(profileStatus, "ፎቶ ተመርጧል። ለማስቀመጥ 'ቅንብር አስቀምጥ' ይጫኑ።");
+        } catch {
+          setStatus(profileStatus, "ፎቶውን ማንበብ አልተቻለም፤ ሌላ ፎቶ ይሞክሩ።", true);
+        }
+      });
+
+      saveProfileBtn.addEventListener("click", async () => {
+        const tokenVal = inputGithubToken.value.trim();
+        if (tokenVal) {
+          localStorage.setItem(TOKEN_KEY, tokenVal);
+        }
+
+        const nextTiktok = normalizeSocialUrl(inputTiktok.value, "tiktok");
+        const nextInstagram = normalizeSocialUrl(inputInstagram.value, "instagram");
+
+        state.profile = {
+          name: inputName.value.trim() || defaultState.profile.name,
+          address: inputAddress.value.trim() || defaultState.profile.address,
+          bio: inputBio.value.trim() || defaultState.profile.bio,
+          tiktok: nextTiktok,
+          instagram: nextInstagram,
+          avatar: pendingAvatar || ""
+        };
+
+        saveLocalState();
+        renderProfile();
+        setStatus(profileStatus, "በመላክ ላይ...");
+        const synced = await syncStateToGitHub(profileStatus, "Update profile");
+        if (synced) {
+          setStatus(profileStatus, "ቅንብሩ ለሁሉም ሰው እንዲታይ ሆኖ ተቀምጧል።");
+          setTimeout(() => setStatus(profileStatus, ""), 2800);
+        }
+      });
+
+      resetProfileBtn.addEventListener("click", async () => {
+        state.profile = cloneDefault().profile;
+        pendingAvatar = "";
+        inputAvatar.value = "";
+        avatarFileNote.textContent = "ወደ Biruk Vex መጀመሪያ ቅንብር ተመልሷል።";
+        saveLocalState();
+        renderProfile();
+        setStatus(profileStatus, "በመላክ ላይ...");
+        const synced = await syncStateToGitHub(profileStatus, "Reset profile");
+        if (synced) {
+          setStatus(profileStatus, "ወደ መጀመሪያ ቅንብር ተመልሷል።");
+          setTimeout(() => setStatus(profileStatus, ""), 2500);
+        }
+      });
+
+      postForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = postText.value.trim();
+        const file = postImage.files?.[0];
+
+        if (!text && !file) {
+          setStatus(postStatus, "እባክዎ ጽሁፍ ይጻፉ ወይም ፎቶ ይምረጡ።", true);
+          return;
+        }
+
+        publishBtn.disabled = true;
+        setStatus(postStatus, "በመለጠፍ ላይ...");
+
+        let image = "";
+        if (file) {
+          try {
+            image = await compressImageFile(file, 820, 0.78);
+          } catch {
+            publishBtn.disabled = false;
+            setStatus(postStatus, "ፎቶውን ማዘጋጀት አልተቻለም።", true);
+            return;
+          }
+        }
+
+        const newPost = {
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+          text,
+          image,
+          date: new Date().toLocaleString()
+        };
+
+        state.posts.unshift(newPost);
+        saveLocalState();
+        renderPosts();
+        postForm.reset();
+
+        const synced = await syncStateToGitHub(postStatus, "New post");
+        publishBtn.disabled = false;
+        if (synced) {
+          setStatus(postStatus, "ተለጥፏል! (ከጥቂት ሰከንዶች በኋላ ለሁሉም ሰው ይታያል)");
+          setTimeout(() => setStatus(postStatus, ""), 3000);
+        }
+      });
+    }
+
+    (async function init() {
+      renderProfile();
+      renderPosts();
+      const loaded = await loadRemoteState();
+      if (loaded) {
+        renderProfile();
+        renderPosts();
+      }
+    })();
+  </script>
+</body>
+</html>
 
